@@ -24,8 +24,6 @@ jobs:
       plugin-version: ${{ steps.metadata.outputs.plugin-version }}
       has-e2e: ${{ steps.check-for-e2e.outputs.has-e2e }}
       has-backend: ${{ steps.check-for-backend.outputs.has-backend }}
-    env:
-      GRAFANA_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -98,11 +96,6 @@ jobs:
         run: |
           echo "has-e2e=${ENABLE_E2E_IN_CI}" >> $GITHUB_OUTPUT
 
-      # Signing is disabled: the plugin is distributed unsigned.
-      # - name: Sign plugin
-      #   run: npm run sign
-      #   if: ${{ env.GRAFANA_ACCESS_POLICY_TOKEN != '' }}
-
       - name: Get plugin metadata
         id: metadata
         run: |
@@ -158,8 +151,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -208,13 +199,14 @@ jobs:
         id: run-tests
         run: npm run e2e
 
-      - name: Upload e2e test summary
-        uses: grafana/plugin-actions/playwright-gh-pages/upload-report-artifacts@upload-report-artifacts/v1.0.3
+      - name: Upload e2e test report
+        uses: actions/upload-artifact@v7
         if: ${{ always() && !cancelled() }}
         with:
-          upload-report: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          test-outcome: ${{ steps.run-tests.outcome }}
+          name: playwright-report-${{ strategy.job-index }}
+          path: playwright-report/
+          retention-days: 5
+          if-no-files-found: ignore
 
       - name: Docker logs
         if: ${{ always() && steps.run-tests.outcome == 'failure' }}
@@ -232,20 +224,3 @@ jobs:
       #     name: ${{ matrix.GRAFANA_IMAGE.NAME }}-v${{ matrix.GRAFANA_IMAGE.VERSION }}-${{github.run_id}}-server-log
       #     path: grafana-server.log
       #     retention-days: 5
-
-  publish-report:
-    if: ${{ needs.build.outputs.has-e2e == 'true' && always() && !cancelled() }}
-    permissions:
-      contents: write
-      id-token: write
-      pull-requests: write
-    needs: [playwright-tests]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Publish report
-        uses: grafana/plugin-actions/playwright-gh-pages/deploy-report-pages@deploy-report-pages/v1.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}

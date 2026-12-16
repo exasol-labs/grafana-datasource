@@ -15,8 +15,7 @@
     "package:archive": "./scripts/package-plugin.sh",
     "validate:plugin": "ARCHIVE=$(npm run --silent package) && ./scripts/validate-plugin.sh \"$ARCHIVE\"",
     "validate:plugin:local": "./scripts/validate-plugin.sh exasol-exasol-datasource.zip",
-    "server": "docker compose up --build",
-    "sign": "npx --yes @grafana/sign-plugin@latest"
+    "server": "docker compose up --build"
   },
   "author": "Exasol",
   "license": "MIT",
