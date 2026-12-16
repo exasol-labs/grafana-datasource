@@ -150,7 +150,7 @@ Time-range expressions use the constant `exasolEpochAnchor = TIMESTAMP '1970-01-
 
 1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
 2. Commit and tag: `git tag v<x.y.z> && git push --tags`.
-3. The `release.yml` workflow runs `grafana/plugin-actions/build-plugin`. Add `GRAFANA_ACCESS_POLICY_TOKEN` to repository secrets to enable signing.
+3. The `release.yml` workflow runs `grafana/plugin-actions/build-plugin` to build the unsigned plugin.
 
 ## Common dev pitfalls
 
